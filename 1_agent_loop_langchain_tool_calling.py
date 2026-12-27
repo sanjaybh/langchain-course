@@ -1,14 +1,33 @@
 from dotenv import load_dotenv
+import os
 
 load_dotenv()
+
+# --- DEV ONLY: bypass TLS verification so LangSmith tracing works behind the corp proxy ---
+import warnings
+import requests
+import urllib3
+
+_orig_request = requests.Session.request
+
+
+def _no_verify(self, *args, **kwargs):
+    kwargs["verify"] = False
+    return _orig_request(self, *args, **kwargs)
+
+
+requests.Session.request = _no_verify
+urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
+warnings.filterwarnings("ignore", message="Unverified HTTPS request")
+# ------------------------------------------------------------------------------------------
 
 from langchain.chat_models import init_chat_model
 from langchain.tools import tool
 from langchain_core.messages import HumanMessage, SystemMessage, ToolMessage
 from langsmith import traceable
 
-MAX_ITERATIONS = 10
-MODEL = "qwen3:1.7b"
+MAX_ITERATIONS = 5
+MODEL = "qwen3:4b"
 
 
 # --- Tools (LangChain @tool decorator) ---
@@ -104,7 +123,18 @@ def run_agent(question: str):
     return None
 
 
+def get_required_env(name: str) -> str:
+    value = os.getenv(name)
+    if not value:
+        raise RuntimeError(f"{name} is not set")
+    return value
+
+
 if __name__ == "__main__":
     print("Hello LangChain Agent (.bind_tools)!")
+
+    # if os.getenv("LANGSMITH_TRACING", "").lower() == "true":
+    #     get_required_env("LANGSMITH_API_KEY")
+
     print()
     result = run_agent("What is the price of a laptop after applying a gold discount?")
