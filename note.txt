@@ -1,0 +1,27 @@
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install --upgrade pip
+
+OR
+
+python -m venv .venv
+source .venv/Scripts/activate
+python -m pip install --upgrade pip
+
+
+in shell
+# export ANTHROPIC_BASE_URL=https://gateway.bounteous.tools
+# export ANTHROPIC_API_KEY=sk-HqKKA_KEY
+
+
+
+=====================
+from openai import OpenAI
+client = OpenAI(base_url="https://gateway.bounteous.tools", api_key="sk-HqKKA_KEY")
+				
+from anthropic import Anthropic
+client = Anthropic(base_url="https://gateway.bounteous.tools", api_key="sk-HqKKA_KEY")
+				   
+
+curl -s https://gateway.bounteous.tools/v1/models -H "x-api-key: sk-HqKKA_KEY"
+=====================
