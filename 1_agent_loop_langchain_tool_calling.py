@@ -27,7 +27,8 @@ from langchain_core.messages import HumanMessage, SystemMessage, ToolMessage
 from langsmith import traceable
 
 MAX_ITERATIONS = 5
-MODEL = "qwen3:4b"
+MODEL="qwen3:4b"
+# MODEL = os.getenv("OLLAMA_LLM_MODEL", "qwen3:4b")
 
 
 # --- Tools (LangChain @tool decorator) ---
@@ -54,7 +55,7 @@ def apply_discount(price: float, discount_tier: str) -> float:
 # --- Agent Loop ---
 
 
-@traceable(name="LangChain Agent Loop")
+@traceable(name="LangChain Agent Loop-28thdec")
 def run_agent(question: str):
     tools = [get_product_price, apply_discount]
     tools_dict = {t.name: t for t in tools}
@@ -85,6 +86,7 @@ def run_agent(question: str):
         ),
         HumanMessage(content=question),
     ]
+
 
     for iteration in range(1, MAX_ITERATIONS + 1):
         print(f"\n--- Iteration {iteration} ---")
@@ -132,9 +134,6 @@ def get_required_env(name: str) -> str:
 
 if __name__ == "__main__":
     print("Hello LangChain Agent (.bind_tools)!")
-
-    # if os.getenv("LANGSMITH_TRACING", "").lower() == "true":
-    #     get_required_env("LANGSMITH_API_KEY")
 
     print()
     result = run_agent("What is the price of a laptop after applying a gold discount?")
